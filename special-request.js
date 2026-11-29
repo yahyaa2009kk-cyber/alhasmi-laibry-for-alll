@@ -2,7 +2,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   if(document.getElementById('specialRequestBtn')) return;
 
   const CREATE_SPECIAL_ORDER_URL='https://bfiobmxgkxrmkukorqdq.supabase.co/functions/v1/create-special-order';
-  const TELEGRAM_BOT_USERNAME='ydyytf';
+  const TELEGRAM_BOT_USERNAME='my_libraryb_bot';
 
   const style=document.createElement('style');
   style.textContent=`
