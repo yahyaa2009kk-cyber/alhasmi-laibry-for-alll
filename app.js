@@ -15,7 +15,8 @@ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const CREATE_ORDER_URL='https://bfiobmxgkxrmkukorqdq.supabase.co/functions/v1/create-order';
 const SUBMIT_PAYMENT_URL='https://bfiobmxgkxrmkukorqdq.supabase.co/functions/v1/submit-payment';
 const ORDER_STATUS_URL='https://bfiobmxgkxrmkukorqdq.supabase.co/functions/v1/order-status';
-const TELEGRAM_BOT_USERNAME='ydyytf';
+const TELEGRAM_WEBHOOK_SETUP_URL='https://bfiobmxgkxrmkukorqdq.supabase.co/functions/v1/telegram-bot';
+const TELEGRAM_BOT_USERNAME='my_libraryb_bot';
 const PAYMENT_QR_URL='qr-maktabat-alhashmi.jpg';
 const FALLBACK_MASTER_NUMBER='910132556242';
 
@@ -53,12 +54,25 @@ function isPaid(item){
   return Number(item?.price||0)>0;
 }
 
-function publicFileUrl(path){
-  if(!path) return null;
+function telegramFileUrl(item){
+  if(!item?.id||!item?.file_path) return null;
+  return `https://t.me/${TELEGRAM_BOT_USERNAME}?start=FILE_${encodeURIComponent(item.id)}`;
+}
+
+async function ensureTelegramWebhook(){
+  const key='alhashmi_telegram_webhook_ready_v1';
+  if(sessionStorage.getItem(key)) return;
   try{
-    return db.storage.from('library-files').getPublicUrl(path).data?.publicUrl||null;
-  }catch{
-    return null;
+    const response=await fetch(TELEGRAM_WEBHOOK_SETUP_URL,{
+      method:'POST',
+      headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY},
+      body:JSON.stringify({setup:true})
+    });
+    const result=await response.json().catch(()=>({}));
+    if(response.ok&&result.ok) sessionStorage.setItem(key,'1');
+    else console.warn('تعذر تهيئة بوت تيليغرام تلقائياً:',result.error||response.status);
+  }catch(error){
+    console.warn('تعذر الاتصال بإعداد بوت تيليغرام:',error);
   }
 }
 
@@ -329,6 +343,7 @@ async function load(){
   cards.innerHTML='<div class="empty">جاري تحميل المحتوى...</div>';
 
   try{
+    await ensureTelegramWebhook();
     const {data,error}=await db.from('content').select('*').order('created_at',{ascending:false});
     if(error) throw error;
     items=Array.isArray(data)?data:[];
@@ -356,7 +371,7 @@ function render(){
   status.textContent=`${rows.length} محتوى`;
   cards.innerHTML=rows.map(x=>{
     const paid=isPaid(x);
-    const url=publicFileUrl(x.file_path);
+    const url=telegramFileUrl(x);
     return `<article class="card user-item-card">
       <div class="icon">${icon(x.type)}</div>
       <span class="tag">${esc(x.type||'')} • ${esc(x.stage||'')}${x.branch?' • '+esc(x.branch):''}</span>
@@ -365,7 +380,7 @@ function render(){
       ${paid
         ? `<span class="price">💰 ${Number(x.price||0).toLocaleString('ar-IQ')} د.ع</span>
            <button class="buy-content-btn" data-id="${esc(x.id)}" style="display:block;margin-top:14px;width:100%;padding:10px 12px;border:1px solid #c9a227;border-radius:9px;background:#c9a227;color:#080706;font-family:inherit;font-weight:900;cursor:pointer">🛒 شراء الآن</button>`
-        : (url?`<a href="${esc(url)}" target="_blank" rel="noopener">فتح الملف</a>`:'<span class="purchase-note">الملف غير مرفوع حالياً.</span>')}
+        : (url?`<a href="${esc(url)}" target="_blank" rel="noopener" style="display:block;text-align:center;margin-top:14px;padding:10px;border:1px solid #c9a227;border-radius:9px;color:#f1d36a;font-weight:800">🤖 تنزيل عبر بوت المكتبة</a><small class="purchase-note">يتطلب الاشتراك بالقناتين.</small>`:'<span class="purchase-note">الملف غير مرفوع حالياً.</span>')}
     </article>`;
   }).join('')||'<div class="empty">لا يوجد محتوى مطابق حاليًا.</div>';
 
