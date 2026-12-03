@@ -169,7 +169,7 @@ function createPurchaseModal(){
   async function loadPaymentSettings(){
     const result=await db
       .from('payment_settings')
-      .select('master_name,master_number,whatsapp_number,instructions')
+      .select('master_name,master_number,instructions')
       .eq('id',1)
       .maybeSingle();
 
@@ -198,13 +198,6 @@ function createPurchaseModal(){
       }else window.open(playUrl,'_blank','noopener');
     };
 
-    $('whatsappPayment').onclick=()=>{
-      let number=String(data?.whatsapp_number||'').replace(/[^0-9]/g,'');
-      if(!number){toast('رقم واتساب غير مضبوط.');return;}
-      if(number.startsWith('07')) number='964'+number.slice(1);
-      const text=encodeURIComponent(`السلام عليكم، أريد دفع قيمة المحتوى: ${selectedItem?.title||''}\nرقم الطلب: ${currentOrder?.order_number||''}`);
-      window.open(`https://wa.me/${number}?text=${text}`,'_blank','noopener');
-    };
   }
 
   $('purchaseForm').addEventListener('submit',async e=>{
@@ -408,8 +401,7 @@ function init(){
 
   if($('whatsBtn')){
     $('whatsBtn').addEventListener('click',()=>{
-      const text=encodeURIComponent('السلام عليكم، أريد التواصل مع مكتبة الهاشمي بخصوص طلب/شراء.');
-      location.href=`https://wa.me/96477404078255?text=${text}`;
+      window.open('https://t.me/Alhashmi_for_all','_blank','noopener');
     });
   }
    const ORDER_TRACKING_KEY='alhasmi_last_order_v1';
