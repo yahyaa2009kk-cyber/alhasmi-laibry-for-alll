@@ -143,7 +143,6 @@ function createPurchaseModal(){
 
           <button type="button" class="payment-btn" id="copyMaster">📋 نسخ رقم الماستر</button>
           <button type="button" class="payment-btn" id="openSuperQi">📲 فتح SuperQi</button>
-          <button type="button" class="payment-btn" id="whatsappPayment">📱 التواصل عبر واتساب</button>
         </div>
 
         <label>رقم الإيصال</label>
